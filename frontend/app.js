@@ -20,7 +20,7 @@
   // Cycles the highlighted word in the hero headline. Edit this array to
   // change which words appear.
   const rotatingWordEl = document.getElementById('rotating-word');
-  const rotatingWords = ['production', 'infrastructure', 'deployments'];
+  const rotatingWords = ['production', 'pipelines', 'infrastructure', 'deployments'];
   let rotatingIndex = 0;
 
   function rotateHeadlineWord() {
