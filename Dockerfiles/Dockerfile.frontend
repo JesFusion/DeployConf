@@ -1,0 +1,28 @@
+FROM nginx:stable-alpine3.24
+
+LABEL image-creator-name="Nwachukwu Jesse Chijioke" \
+    image-creator-email="jesfusionprox@gmail.com" \
+    description="Deploy DeployConf frontend" \
+    version="1"
+
+ARG directory="/usr/share/nginx/html"
+
+RUN rm -rf "${directory}/"*
+
+COPY frontend "${directory}/"
+
+COPY /assets "${directory}/assets/"
+
+COPY favicon.ico "${directory}/favicon.ico"
+
+COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
+
+# Expose port 80 (the default NGINX HTTP port)
+EXPOSE 80
+
+# spin up NGINX
+CMD [ "nginx", "-g", "daemon off;" ]
+
+
+
+
