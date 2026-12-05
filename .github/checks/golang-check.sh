@@ -2,9 +2,7 @@
 
 set -euo pipefail
 
-echo "$(pwd)"
-
-target="../../resources"
+target="$1"
 
 
 # TODO: Modify this script when go.mod is placed in resources folder
