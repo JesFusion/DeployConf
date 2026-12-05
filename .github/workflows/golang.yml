@@ -1,0 +1,37 @@
+name: Syntax and Formatting Check for Go
+
+
+on:
+
+  push:
+
+    branches:
+      - dev
+
+permissions: 
+  contents: read
+
+jobs:
+
+  go-check:
+
+    name: Run gofmt on resources folder
+
+    runs-on: ubuntu-22.04
+
+
+    steps:
+      - name: Copy repo to VM
+
+        uses: actions/checkout@v4
+
+      
+      - name: Run golang syntax and formatting checker
+        run: |
+          bash .github/checks/golang-check.sh
+
+
+
+
+
+
