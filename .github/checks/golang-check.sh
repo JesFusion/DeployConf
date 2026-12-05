@@ -2,6 +2,8 @@
 
 set -euo pipefail
 
+echo "$(pwd)"
+
 target="../../resources"
 
 
