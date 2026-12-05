@@ -1,0 +1,25 @@
+FROM python:3.12-slim
+
+LABEL image-creator-name="Nwachukwu Jesse Chijioke" \
+    image-creator-email="jesfusionprox@gmail.com" \
+    description="Deploy DeployConf backend" \
+    version="1"
+
+WORKDIR /deployconf-backend
+
+COPY backend/requirements.txt .
+
+RUN --mount=type=cache,target=/root/.cache/pip,id=docker-python-cache \
+    pip install --default-timeout=100 --retries 11 -r requirements.txt && \
+    rm -f requirements.txt
+
+
+COPY backend/database.py .
+
+COPY backend/deployconf-database-api.py .
+
+
+CMD ["python", "deployconf-database-api.py"]
+
+
+

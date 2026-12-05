@@ -1,1 +1,72 @@
+services:
+  
+  # ===================================== deployconf frontend =====================================
+  
+  deployconf-frontend:
+    
+    build:
+      context: .
+
+      dockerfile: Dockerfiles/Dockerfile.frontend
+    
+    ports:
+      - 9648:80
+
+    container_name: deployconf_frontend
+
+    restart: always
+  
+
+  # ===================================== deployconf backend =====================================
+
+  deployconf-backend:
+
+    build:
+      context: .
+
+      dockerfile: Dockerfiles/Dockerfile.backend
+
+    container_name: deployconf_backend
+
+    environment:
+      - POSTGRES_USER=deployconf_conference
+      - POSTGRES_PASSWORD=deployconf_pass@40825619673461
+      - POSTGRES_DB=deployconf_database
+      - POSTGRES_HOST=db
+      - POSTGRES_PORT=5432
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+
+    restart: always
+
+    depends_on:
+      - db
+
+    ports:
+      - 4000:3892
+
+
+  # ===================================== deployconf database =====================================
+  db:
+    
+    container_name: deployconf_database
+
+    build:
+      context: .
+
+      dockerfile: Dockerfiles/Dockerfile.PostgreSQL
+
+    restart: always
+
+    ports:
+    - 5432:5432
+
+    environment:
+      - POSTGRES_USER=deployconf_conference
+      - POSTGRES_PASSWORD=deployconf_pass@40825619673461
+      - POSTGRES_DB=deployconf_database
+
+
+
+
 

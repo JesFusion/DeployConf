@@ -1,0 +1,19 @@
+FROM postgres:16.15-alpine3.24
+
+LABEL image-creator-name="Nwachukwu Jesse Chijioke" \
+    description="Local PostgreSQL database for DeployConf" \
+    version="1"
+
+# Default environment variables for local development
+# (These can also be overridden inside docker-compose.yml)
+ENV POSTGRES_USER=deployconf_conference \
+    POSTGRES_PASSWORD=deployconf_pass@40825619673461 \
+    POSTGRES_DB=deployconf_database
+    
+# Expose standard PostgreSQL port
+EXPOSE 5432
+
+
+
+
+
