@@ -1,0 +1,49 @@
+# Values for the `elastic/filebeat` chart:
+#   helm upgrade --install filebeat filebeat --repo https://helm.elastic.co \
+#     --namespace monitoring -f k8s/monitoring/filebeat-values.yaml
+#
+# Runs as a DaemonSet, tails every container's stdout on each node (which is
+# where both the Go backend's slog JSON lines and nginx's access logs end
+# up), and ships them into Elasticsearch. Backend lines are already JSON
+# (see backend/internal/handlers/middleware.go), so Filebeat's
+# `add_kubernetes_metadata` + its default `container` input JSON decoding
+# gives you structured, filterable fields in Kibana with no Logstash
+# transform stage needed.
+daemonset:
+  filebeatConfig:
+    filebeat.yml: |
+      filebeat.autodiscover:
+        providers:
+          - type: kubernetes
+            node: ${NODE_NAME}
+            hints.enabled: true
+            hints.default_config:
+              type: container
+              paths:
+                - /var/log/containers/*${data.kubernetes.container.id}.log
+              json.keys_under_root: true
+              json.add_error_key: true
+
+      processors:
+        - add_cloud_metadata: {}
+        - add_kubernetes_metadata:
+            host: ${NODE_NAME}
+            matchers:
+              - logs_path:
+                  logs_path: "/var/log/containers/"
+
+      output.elasticsearch:
+        hosts: ["http://elasticsearch-master:9200"]
+        index: "deployconf-logs-%{+yyyy.MM.dd}"
+
+      setup.ilm.enabled: false
+      setup.template.name: "deployconf-logs"
+      setup.template.pattern: "deployconf-logs-*"
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi

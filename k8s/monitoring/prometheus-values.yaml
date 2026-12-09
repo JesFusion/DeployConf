@@ -1,0 +1,45 @@
+# Helm values for the `kube-prometheus-stack` chart (prometheus-community
+# repo), installed by .github/workflows/deploy.yml:
+#
+#   helm upgrade --install kube-prometheus-stack kube-prometheus-stack \
+#     --repo https://prometheus-community.github.io/helm-charts \
+#     --namespace monitoring --create-namespace \
+#     -f k8s/monitoring/prometheus-values.yaml
+grafana:
+  enabled: true
+  defaultDashboardsEnabled: true
+  adminPassword: deployconf-demo-changeme # override via --set grafana.adminPassword=... in CI using a GitHub secret
+  service:
+    type: ClusterIP # reached via `kubectl port-forward` (see README), not a second public LB
+  dashboardProviders:
+    dashboardproviders.yaml:
+      apiVersion: 1
+      providers:
+        - name: deployconf
+          orgId: 1
+          folder: DeployConf
+          type: file
+          options:
+            path: /var/lib/grafana/dashboards/deployconf
+
+prometheus:
+  prometheusSpec:
+    retention: 7d
+    resources:
+      requests:
+        cpu: 200m
+        memory: 400Mi
+      limits:
+        cpu: 500m
+        memory: 800Mi
+    serviceMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorSelector: {}
+    serviceMonitorNamespaceSelector: {}
+
+alertmanager:
+  enabled: true
+  alertmanagerSpec:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
