@@ -1,0 +1,39 @@
+# Provisions a public Application Load Balancer (via the AWS Load Balancer
+# Controller installed by infra/terraform/eks.tf) that is the one thing you
+# actually point your browser at. Path-based routing means frontend and
+# backend share one origin/URL, so the browser never needs CORS:
+#   https://<alb-hostname>/          -> frontend Service (static site)
+#   https://<alb-hostname>/api/...   -> backend Service (Go API)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: deployconf
+  namespace: deployconf
+  annotations:
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}]'
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
+    # To add HTTPS once you own a domain + ACM cert, add:
+    #   alb.ingress.kubernetes.io/certificate-arn: <acm-cert-arn>
+    #   alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    #   alb.ingress.kubernetes.io/ssl-redirect: "443"
+spec:
+  rules:
+    - http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  number: 8080
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 8080

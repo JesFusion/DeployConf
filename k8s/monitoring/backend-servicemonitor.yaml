@@ -1,0 +1,21 @@
+# Tells the kube-prometheus-stack Prometheus (installed via
+# k8s/monitoring/prometheus-values.yaml) to scrape the backend's /metrics
+# endpoint (exposed by backend/internal/handlers/middleware.go).
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: deployconf-backend
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  namespaceSelector:
+    matchNames:
+      - deployconf
+  selector:
+    matchLabels:
+      app: backend
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

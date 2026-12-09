@@ -1,0 +1,21 @@
+# Values for the `elastic/elasticsearch` chart:
+#   helm upgrade --install elasticsearch elasticsearch \
+#     --repo https://helm.elastic.co --namespace monitoring --create-namespace \
+#     -f k8s/monitoring/elasticsearch-values.yaml
+#
+# Single-node, minimal resources - sized for a demo/dev cluster, not
+# production log volume.
+replicas: 1
+minimumMasterNodes: 1
+esJavaOpts: "-Xmx512m -Xms512m"
+resources:
+  requests:
+    cpu: 200m
+    memory: 1Gi
+  limits:
+    cpu: "1"
+    memory: 1536Mi
+volumeClaimTemplate:
+  resources:
+    requests:
+      storage: 10Gi

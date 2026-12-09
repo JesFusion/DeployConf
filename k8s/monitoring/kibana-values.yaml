@@ -1,0 +1,16 @@
+# Values for the `elastic/kibana` chart:
+#   helm upgrade --install kibana kibana --repo https://helm.elastic.co \
+#     --namespace monitoring -f k8s/monitoring/kibana-values.yaml
+elasticsearchHosts: "http://elasticsearch-master:9200"
+resources:
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    cpu: 500m
+    memory: 1Gi
+# ClusterIP + port-forward (see README) rather than its own public LB,
+# same reasoning as Grafana: one ALB for the app, no extra public
+# attack-surface for admin tooling.
+service:
+  type: ClusterIP
